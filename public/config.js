@@ -1,2 +1,2 @@
 // Tempel URL Web App Apps Script Anda (berakhiran /exec) di antara tanda kutip.
-window.API_URL = "PASTE_URL_WEB_APP_DI_SINI";
+window.API_URL = "window.API_URL = "https://script.google.com/macros/s/AKfycbw5a7Mfd3E28_n20MEazqCUKncqnOasy9MXY8pF39E18ICd_5uMLQIp-7s3QpqQ5gJgJg/exec";";
