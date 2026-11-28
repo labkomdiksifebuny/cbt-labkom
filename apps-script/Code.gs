@@ -1,3 +1,11 @@
+// ==========================================================
+//  ISI DI SINI: ID spreadsheet database, di antara tanda kutip.
+//  ID = bagian URL spreadsheet di antara /d/ dan /edit.
+//  Biarkan "" hanya jika script ini dibuka dari menu Ekstensi
+//  di spreadsheet database. Jangan unggah ID asli ke GitHub.
+// ==========================================================
+var SPREADSHEET_ID = "";
+
 // ==========================================
 // 0. PINTU MASUK API (dipanggil dari Netlify)
 // ==========================================
@@ -10,8 +18,23 @@ function setupAwal() {
   rahasia_();
 }
 
+// Buka Web app URL di browser untuk mengecek versi kode dan database yang terbaca.
 function doGet() {
-  return json_({ ok: true, data: "API LMS CBT aktif" });
+  var info = { ok: true, data: "API LMS CBT aktif", versi: "v3" };
+  try {
+    var ss = ss_();
+    var jumlah = function (nama) {
+      var s = ss.getSheetByName(nama);
+      return s ? Math.max(0, s.getLastRow() - 1) : 0;
+    };
+    info.database = ss.getName();
+    info.pengguna = jumlah("Users");
+    info.soal = jumlah("Soal");
+    info.ujian = jumlah("Ujian");
+  } catch (e) {
+    info.masalah = "Database tidak bisa dibuka: " + e.message;
+  }
+  return json_(info);
 }
 
 function doPost(e) {
@@ -154,7 +177,12 @@ function aman_(v) {
 // ==========================================
 // 0. HELPER UMUM
 // ==========================================
-function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function ss_() {
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error("SPREADSHEET_ID di baris atas Code.gs belum diisi.");
+  return ss;
+}
 
 function sh_(nama) {
   var s = ss_().getSheetByName(nama);
