@@ -195,6 +195,20 @@
     .cbt-legend-item { display: flex; align-items: center; gap: 8px; }
     .cbt-dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 
+    /* STATUS SINKRON UJIAN & AKSES */
+    .cbt-sync { font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; background: #d1fae5; color: #065f46; }
+    .cbt-sync.pending { background: #e0e7ff; color: #3730a3; }
+    .cbt-sync.err { background: #fef3c7; color: #92400e; }
+    .akses-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; background: #f8fafc; margin-bottom: 14px; }
+    .akses-box h4 { color: var(--navy); font-size: 14px; margin-bottom: 8px; }
+    .akses-list { max-height: 180px; overflow-y: auto; background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 12px; margin-top: 8px; }
+    .akses-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed #e5e7eb; cursor: pointer; }
+    .akses-item:last-child { border-bottom: none; }
+    .akses-item input[type=checkbox], .akses-semua input[type=checkbox] { width: 18px; height: 18px; padding: 0; margin: 0; flex-shrink: 0; cursor: pointer; }
+    .akses-semua { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; }
+    .akses-pill { display: inline-block; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600; margin: 2px 4px 2px 0; }
+    .badge.kkm { background-color: #fef3c7; color: #92400e; text-transform: none; font-weight: 700; }
+
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
@@ -329,8 +343,8 @@
         </div>
         <div class="table-container">
           <table class="data-table">
-            <thead><tr><th>Nama Lengkap</th><th>Email</th><th>Password</th><th>Role Hak Akses</th></tr></thead>
-            <tbody id="tabel-users"><tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr></tbody>
+            <thead><tr><th>Nama Lengkap</th><th>Email</th><th>Password</th><th>Role Hak Akses</th><th>Akses Materi &amp; Ujian</th></tr></thead>
+            <tbody id="tabel-users"><tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -395,8 +409,8 @@
         <div id="tab-bank-soal" class="tab-content">
           <div id="container-kategori-soal">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-              <p style="color: var(--text-light); font-size: 14px;">Klik salah satu kategori bank soal di bawah untuk melihat atau mengedit dimensi serta instrumen soal di dalamnya.</p>
-              <button class="btn btn-success" style="width: auto; padding: 10px 20px; margin: 0;" onclick="bukaModalTambahSoal()">+ Tambah Soal (Bisa Banyak)</button>
+              <p style="color: var(--text-light); font-size: 14px;">Buat bank soal cukup dengan nama dan KKM. Klik salah satu bank soal di bawah untuk menambah atau mengedit soal di dalamnya.</p>
+              <button class="btn btn-success" style="width: auto; padding: 10px 20px; margin: 0;" onclick="bukaModalBank()">+ Tambah Bank Soal</button>
             </div>
             <div class="grid-cards" id="grid-kategori-soal">
               <div style="grid-column: 1/-1; text-align:center; padding: 30px; color: var(--text-light);">Memuat bank soal...</div>
@@ -406,10 +420,13 @@
           <div id="container-detail-soal" style="display: none;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
               <div>
-                <button class="btn-sm" style="background:#e5e7eb; color:#1f2937; padding:8px 15px; margin-bottom: 8px;" onclick="kembaliKeKategoriSoal()"><i class="fas fa-arrow-left"></i> Kembali ke Kategori</button>
-                <h2 style="color: var(--navy); font-size: 20px;">Kategori: <span id="judul-kategori-soal-aktif"></span></h2>
+                <button class="btn-sm" style="background:#e5e7eb; color:#1f2937; padding:8px 15px; margin-bottom: 8px;" onclick="kembaliKeKategoriSoal()"><i class="fas fa-arrow-left"></i> Kembali ke Bank Soal</button>
+                <h2 style="color: var(--navy); font-size: 20px;">Bank Soal: <span id="judul-kategori-soal-aktif"></span> <span class="badge kkm" id="info-kkm-bank-aktif" style="margin-left:6px;">KKM: -</span></h2>
               </div>
-              <button class="btn btn-success" style="width: auto; padding: 10px 20px; margin: 0;" onclick="bukaModalTambahSoal(kategoriSoalAktif)">+ Tambah Soal di Kategori Ini</button>
+              <div>
+                <button class="btn-sm btn-edit" style="padding: 11px 16px;" onclick="bukaModalBankAktif()"><i class="fas fa-cog"></i> Ubah Nama / KKM</button>
+                <button class="btn btn-success" style="width: auto; padding: 10px 20px; margin: 0;" onclick="bukaModalTambahSoal(kategoriSoalAktif)">+ Tambah Soal</button>
+              </div>
             </div>
 
             <!-- Ringkasan Dimensi & Bobot pada Kategori Aktif -->
@@ -476,8 +493,11 @@
         <h2 id="cbt-judul-ujian">Nama Ujian CBT</h2>
         <p><i class="fas fa-user"></i> Peserta: <span id="cbt-nama-peserta">-</span></p>
       </div>
-      <div class="cbt-timer-box">
-        <i class="fas fa-clock"></i> <span id="cbt-timer-display">00:00:00</span>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end;">
+        <span class="cbt-sync" id="cbt-sync-status"><i class="fas fa-cloud-upload-alt"></i> <span id="cbt-sync-text">Tersimpan</span></span>
+        <div class="cbt-timer-box">
+          <i class="fas fa-clock"></i> <span id="cbt-timer-display">00:00:00</span>
+        </div>
       </div>
     </div>
     <div class="cbt-warning-banner">
@@ -530,7 +550,7 @@
     <div class="modal-content" style="text-align: center; max-width: 520px;">
       <i class="fas fa-award" style="font-size: 56px; color: var(--gold); margin-bottom: 12px;"></i>
       <h2>Ujian Selesai!</h2>
-      <p id="hasil-status-kirim" style="color: var(--text-light); margin-bottom: 16px; font-size: 14px;"></p>
+      <p style="color: var(--text-light); margin-bottom: 16px; font-size: 14px;">Jawaban Anda telah berhasil disimpan ke sistem.</p>
       <div style="background: #f8fafc; padding: 18px; border-radius: 10px; margin-bottom: 18px; border: 1px solid #e2e8f0;">
         <div style="font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px;">Nilai Total Anda</div>
         <div style="font-size: 46px; font-weight: 800; color: var(--navy);" id="hasil-nilai-akhir">0</div>
@@ -542,6 +562,7 @@
         <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">
           Skor Bobot: <b id="hasil-skor-bobot">0</b> / <b id="hasil-total-bobot">0</b>
         </div>
+        <div id="hasil-kkm-info" style="font-size:12px; margin-top:8px; display:none;"></div>
 
         <!-- RINCIAN NILAI PER DIMENSI -->
         <div class="dimensi-result-list">
@@ -551,8 +572,7 @@
           <div id="hasil-rincian-dimensi"></div>
         </div>
       </div>
-      <button class="btn btn-success" id="btn-hasil-ulang" style="display:none;">Coba Kirim Lagi</button>
-      <button class="btn btn-primary" id="btn-hasil-kembali" onclick="tutupHasilUjian()">Kembali ke Dashboard</button>
+      <button class="btn btn-primary" onclick="tutupHasilUjian()">Kembali ke Dashboard</button>
     </div>
   </div>
 
@@ -560,6 +580,7 @@
   <div class="modal-overlay" id="modal-rekap-nilai">
     <div class="modal-content xl">
       <h2 id="judul-rekap-nilai">Rekap Nilai Peserta</h2>
+      <div id="rekap-info" style="margin-bottom:12px; font-size:13px;"></div>
       <div class="table-container" style="margin-bottom: 15px;">
         <table class="data-table">
           <thead>
@@ -597,6 +618,7 @@
         <div>Peserta: <b id="kel-info-peserta" style="color:var(--navy);">-</b></div>
         <div style="margin-top:4px;">Nilai Total: <b id="kel-info-nilai" style="color:var(--navy); font-size:15px;">0</b></div>
         <div id="kel-info-dimensi" style="margin-top:8px;"></div>
+        <div id="kel-info-kkm" style="margin-top:8px; font-size:12px;"></div>
       </div>
 
       <div class="form-group">
@@ -717,13 +739,51 @@
     </div>
   </div>
 
+  <!-- ================= MODAL TAMBAH / EDIT BANK SOAL (Nama + KKM) ================= -->
+  <div class="modal-overlay" id="modal-bank-soal">
+    <div class="modal-content">
+      <h2 id="judul-modal-bank">Tambah Bank Soal</h2>
+      <input type="hidden" id="bank-nama-lama">
+      <div class="form-group"><label>Nama Bank Soal</label><input type="text" id="bank-nama" placeholder="Contoh: UTS Akuntansi Dasar"></div>
+      <div class="form-group"><label>KKM (Nilai Minimal 0 - 100)</label><input type="number" id="bank-kkm" min="0" max="100" step="any" placeholder="Contoh: 70"></div>
+      <p style="font-size:12px; color:var(--text-light); margin-bottom:8px;">Soal ditambahkan setelah bank soal dibuat, dengan membuka bank soalnya.</p>
+      <button class="btn btn-success" onclick="simpanBank()" id="btn-simpan-bank">Simpan Bank Soal</button>
+      <button class="btn-close" onclick="document.getElementById('modal-bank-soal').style.display='none'">Batal</button>
+      <div id="bank-error" class="pesan-error"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL HAK AKSES PENGGUNA (Admin) ================= -->
+  <div class="modal-overlay" id="modal-akses-user">
+    <div class="modal-content large">
+      <h2>Atur Akses Materi &amp; Ujian</h2>
+      <p style="font-size:13px; color:var(--text-light); margin-bottom:14px;">Peserta: <b id="akses-info-user" style="color:var(--navy);">-</b><br>Peserta hanya akan melihat materi dan ujian yang dicentang di bawah ini.</p>
+
+      <div class="akses-box">
+        <h4><i class="fas fa-book"></i> Materi Belajar (Folder)</h4>
+        <label class="akses-semua"><input type="checkbox" id="akses-semua-materi" onchange="toggleSemuaAkses('materi')"> Semua materi (termasuk folder yang dibuat nanti)</label>
+        <div class="akses-list" id="akses-list-materi">Memuat...</div>
+      </div>
+
+      <div class="akses-box">
+        <h4><i class="fas fa-pencil-alt"></i> Ujian CBT</h4>
+        <label class="akses-semua"><input type="checkbox" id="akses-semua-ujian" onchange="toggleSemuaAkses('ujian')"> Semua ujian (termasuk ujian yang dibuat nanti)</label>
+        <div class="akses-list" id="akses-list-ujian">Memuat...</div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-simpan-akses" onclick="simpanAkses()">Simpan Hak Akses</button>
+      <button class="btn-close" onclick="document.getElementById('modal-akses-user').style.display='none'">Batal</button>
+      <div id="akses-error" class="pesan-error"></div>
+    </div>
+  </div>
+
   <!-- ================= MODAL TAMBAH BANYAK SOAL (Admin + Dimensi + Bobot + Upload Gambar) ================= -->
   <div class="modal-overlay" id="modal-tambah-soal">
     <div class="modal-content large">
-      <h2>Tambah Bank Soal (Bisa Lebih Dari 1 Pertanyaan)</h2>
+      <h2>Tambah Soal (Bisa Lebih Dari 1 Pertanyaan)</h2>
       <div class="form-group">
-        <label>Kategori / Nama Bank Soal</label>
-        <input type="text" id="add-so-kat" placeholder="Contoh: UTS Akuntansi Dasar" oninput="perbaruiDatalistDimensi()">
+        <label>Bank Soal</label>
+        <input type="text" id="add-so-kat" readonly style="font-weight:700; color:var(--navy);">
       </div>
       
       <datalist id="datalist-dimensi"></datalist>
@@ -745,7 +805,7 @@
       <h2>Edit Soal</h2>
       <input type="hidden" id="edit-so-row">
       <input type="hidden" id="edit-so-gambar-url">
-      <div class="form-group"><label>Kategori / Bank Soal</label><input type="text" id="edit-so-kat"></div>
+      <div class="form-group"><label>Bank Soal</label><input type="text" id="edit-so-kat" readonly style="font-weight:700; color:var(--navy);"></div>
       
       <div style="display:flex; gap:12px;">
         <div class="form-group" style="flex:2;">
@@ -802,6 +862,11 @@
     let dataUjianList = [];
     let dataSoalList = [];
     let dataRekapAktif = [];
+    let dataBankList = [];
+    let dataUsersList = [];
+    let aksesTargetEmail = "";
+    let rekapKkm = 0;
+    let rekapNamaUjian = "";
     let activeUploads = 0;
     let sertifikatUploading = false;
     var editorMateri;
@@ -816,6 +881,13 @@
     let cbtSisaDetik = 0;
     let cbtSedangBerlangsung = false;
     let cbtPindahTabCount = 0;
+    let cbtDirty = false;
+    let cbtSaving = false;
+    let cbtVersion = 0;
+    let cbtSaveTimer = null;
+    let cbtHeartbeat = null;
+    let cbtSubmitting = false;
+    let cbtTerkunci = false;
 
     document.addEventListener("DOMContentLoaded", function() {
       editorMateri = new Quill('#editor-konten', {
@@ -867,6 +939,7 @@
     function catatPelanggaranPeserta() {
       cbtPindahTabCount++;
       document.getElementById('cbt-tab-warning-count').innerText = "Pindah Tab: " + cbtPindahTabCount + "x";
+      tandaiKotor();
       if (cbtUjianAktif && currentUser) {
         google.script.run.catatPelanggaranTab(
           cbtUjianAktif.nama,
@@ -954,8 +1027,8 @@
         if(res.status === "sukses") { alert("Pendaftaran berhasil! Silakan login."); toggleForm('login'); } 
         else { err.innerText = res.pesan; err.style.display = "block"; }
       }).withFailureHandler((e) => {
-        btn.innerText = "Buat Akun"; btn.disabled = false;
-        err.innerText = e.message; err.style.display = "block";
+        const b = document.getElementById('btn-register'); b.innerText = "Buat Akun"; b.disabled = false;
+        const x = document.getElementById('register-error'); x.innerText = e.message; x.style.display = "block";
       }).registerUser(nama, email, pass, pert, jaw);
     }
 
@@ -975,12 +1048,13 @@
           document.getElementById('login-page').style.display = 'none';
           document.getElementById('app-container').style.display = 'flex';
           setupDashboardView();
+          tawarkanLanjutUjian();
         } else {
           err.innerText = res.pesan; err.style.display = "block";
         }
       }).withFailureHandler((e) => {
-        btn.innerText = "Login Masuk"; btn.disabled = false;
-        err.innerText = e.message; err.style.display = "block";
+        const b = document.getElementById('btn-login'); b.innerText = "Login Masuk"; b.disabled = false;
+        const x = document.getElementById('login-error'); x.innerText = e.message; x.style.display = "block";
       }).loginUser(email, pass);
     }
 
@@ -1093,7 +1167,7 @@
             <td style="font-weight:700; color:var(--navy);">${escapeHtml(r.namaUjian)}</td>
             <td style="font-size:13px; color:var(--text-light);">${escapeHtml(r.waktu)}</td>
             <td>
-              <div><span class="badge" style="background:#dbeafe; color:#1e40af; font-size:13px;">Nilai Total: ${r.nilai}</span> <span style="font-size:12px; color:var(--text-light);">(${r.benar}/${r.totalSoal} benar)</span></div>
+              <div><span class="badge" style="background:#dbeafe; color:#1e40af; font-size:13px;">Nilai Total: ${r.nilai}</span> <span style="font-size:12px; color:var(--text-light);">(${r.benar}/${r.totalSoal} benar)</span>${r.kkm > 0 ? ` <span class="badge kkm">KKM ${r.kkm}</span>` : ''}</div>
               <div style="margin-top:5px;">${dimHtml}</div>
             </td>
             <td>${statusBadge}</td>
@@ -1106,14 +1180,94 @@
     // ================= PENGGUNA =================
     function loadUsers() {
       const tbody = document.getElementById('tabel-users');
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Memuat data...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr>';
       google.script.run.withSuccessHandler((users) => {
+        dataUsersList = users || [];
         tbody.innerHTML = '';
-        users.forEach(u => {
+        dataUsersList.forEach((u, idx) => {
           let badge = u.role === 'admin' ? '<span class="badge admin">Admin</span>' : '<span class="badge peserta">Peserta</span>';
-          tbody.innerHTML += `<tr><td style="font-weight:600;">${escapeHtml(u.nama)}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(u.password)}</td><td>${badge}</td></tr>`;
+          let aksesHtml = '';
+          if (u.role === 'admin') {
+            aksesHtml = '<span style="font-size:12px; color:var(--text-light);">Akses penuh</span>';
+          } else {
+            const semM = u.aksesMateri.indexOf('*') !== -1;
+            const semU = u.aksesUjian.indexOf('*') !== -1;
+            const nM = semM ? 'Semua' : u.aksesMateri.length;
+            const nU = semU ? 'Semua' : u.aksesUjian.length;
+            aksesHtml = `
+              <div><span class="akses-pill"><i class="fas fa-book"></i> Materi: ${nM}</span><span class="akses-pill"><i class="fas fa-pencil-alt"></i> Ujian: ${nU}</span></div>
+              <button class="btn-sm btn-edit" style="margin-top:4px;" onclick="bukaModalAkses(${idx})"><i class="fas fa-user-lock"></i> Atur Akses</button>`;
+          }
+          tbody.innerHTML += `<tr><td style="font-weight:600;">${escapeHtml(u.nama)}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(u.password)}</td><td>${badge}</td><td>${aksesHtml}</td></tr>`;
         });
       }).getAllUsers();
+    }
+
+    function bukaModalAkses(idx) {
+      const u = dataUsersList[idx];
+      if (!u) return;
+      aksesTargetEmail = u.email;
+      document.getElementById('modal-akses-user').style.display = 'flex';
+      document.getElementById('akses-info-user').innerText = u.nama + ' (' + u.email + ')';
+      document.getElementById('akses-error').style.display = 'none';
+      document.getElementById('akses-list-materi').innerHTML = 'Memuat...';
+      document.getElementById('akses-list-ujian').innerHTML = 'Memuat...';
+      let folders = null, ujians = null;
+      const tampilkan = () => {
+        if (folders === null || ujians === null) return;
+        renderAksesList('materi', folders, u.aksesMateri);
+        renderAksesList('ujian', ujians, u.aksesUjian);
+      };
+      google.script.run.withSuccessHandler(r => { folders = (r || []).map(f => f.nama); tampilkan(); }).getDaftarFolder(currentUser.email);
+      google.script.run.withSuccessHandler(r => { ujians = (r || []).map(x => x.nama); tampilkan(); }).getAllUjian(currentUser.email);
+    }
+
+    function renderAksesList(jenis, names, terpilih) {
+      const semua = terpilih.indexOf('*') !== -1;
+      document.getElementById('akses-semua-' + jenis).checked = semua;
+      const wadah = document.getElementById('akses-list-' + jenis);
+      if (names.length === 0) {
+        wadah.innerHTML = '<div style="padding:10px 0; font-size:13px; color:var(--text-light);">Belum ada data.</div>';
+        return;
+      }
+      const lower = terpilih.map(t => t.toString().trim().toLowerCase());
+      wadah.innerHTML = names.map(n => {
+        const cek = (semua || lower.indexOf(n.toString().trim().toLowerCase()) !== -1) ? 'checked' : '';
+        return `<label class="akses-item"><input type="checkbox" class="akses-cb-${jenis}" value="${escapeHtml(n)}" ${cek} ${semua ? 'disabled' : ''}> <span>${escapeHtml(n)}</span></label>`;
+      }).join('');
+    }
+
+    function toggleSemuaAkses(jenis) {
+      const semua = document.getElementById('akses-semua-' + jenis).checked;
+      document.querySelectorAll('.akses-cb-' + jenis).forEach(cb => {
+        if (semua) cb.checked = true;
+        cb.disabled = semua;
+      });
+    }
+
+    function kumpulkanAkses(jenis) {
+      if (document.getElementById('akses-semua-' + jenis).checked) return ['*'];
+      const out = [];
+      document.querySelectorAll('.akses-cb-' + jenis).forEach(cb => { if (cb.checked) out.push(cb.value); });
+      return out;
+    }
+
+    function simpanAkses() {
+      const btn = document.getElementById('btn-simpan-akses');
+      const err = document.getElementById('akses-error');
+      btn.innerText = 'Menyimpan...'; btn.disabled = true; err.style.display = 'none';
+      google.script.run.withSuccessHandler(res => {
+        btn.innerText = 'Simpan Hak Akses'; btn.disabled = false;
+        if (res.status === 'sukses') {
+          document.getElementById('modal-akses-user').style.display = 'none';
+          loadUsers();
+        } else {
+          err.innerText = res.pesan || 'Gagal menyimpan hak akses.'; err.style.display = 'block';
+        }
+      }).withFailureHandler(e => {
+        btn.innerText = 'Simpan Hak Akses'; btn.disabled = false;
+        err.innerText = 'Gagal terhubung ke server: ' + e.message; err.style.display = 'block';
+      }).simpanAksesUser(currentUser.email, aksesTargetEmail, kumpulkanAkses('materi'), kumpulkanAkses('ujian'));
     }
 
     function simpanUserBaru() {
@@ -1145,7 +1299,8 @@
       google.script.run.withSuccessHandler(function(folders) {
         container.innerHTML = '';
         if (folders.length === 0) {
-          container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-light);">Belum ada folder materi.</p>';
+          const pesanKosong = currentUser.role === 'admin' ? 'Belum ada folder materi.' : 'Belum ada materi yang diizinkan untuk akun Anda. Hubungi admin untuk mendapatkan akses.';
+          container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-light);">' + pesanKosong + '</p>';
           return;
         }
         folders.forEach(function(f) {
@@ -1157,7 +1312,7 @@
             </div>
           `;
         });
-      }).getDaftarFolder();
+      }).getDaftarFolder(currentUser.email);
     }
 
     function bukaModalFolder() {
@@ -1209,7 +1364,7 @@
           }
           tbody.innerHTML += `<tr><td>${badge}</td><td style="font-weight: 600;">${escapeHtml(m.judul)}</td><td>${escapeHtml(m.tanggal)}</td><td>${btnAksi}</td></tr>`;
         });
-      }).getIsiMateri(namaFolder);
+      }).getIsiMateri(namaFolder, currentUser.email);
     }
 
     function kembaliKeFolder() {
@@ -1315,7 +1470,11 @@
       google.script.run.withSuccessHandler((ujian) => {
         dataUjianList = ujian;
         tbody.innerHTML = '';
-        if(ujian.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Belum ada jadwal ujian.</td></tr>'; return; }
+        if(ujian.length === 0) {
+          const pesanKosong = currentUser.role === 'admin' ? 'Belum ada jadwal ujian.' : 'Belum ada ujian yang diizinkan untuk akun Anda. Hubungi admin untuk mendapatkan akses.';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color:var(--text-light);">' + pesanKosong + '</td></tr>';
+          return;
+        }
         ujian.forEach((u, idx) => {
           let aksi = '';
           if (currentUser.role === 'admin') {
@@ -1324,12 +1483,20 @@
               <button class="btn-sm btn-edit" onclick="bukaModalEditUjian(${idx})"><i class="fas fa-edit"></i> Edit</button>
               <button class="btn-sm btn-delete" onclick="prosesHapusUjian(${u.row})"><i class="fas fa-trash"></i></button>
             `;
+          } else if (u.sesi === 'berjalan') {
+            aksi = `<button class="btn-sm btn-success" onclick="mulaiUjian(${idx})"><i class="fas fa-redo"></i> Lanjutkan Ujian</button>
+                    <div style="font-size:11px; color:#b45309; margin-top:3px;">Ujian sebelumnya belum dikumpulkan</div>`;
+          } else if (u.status !== 'Aktif') {
+            aksi = `<span style="color:var(--text-light); font-size:12px;">Ditutup</span>`;
+          } else if (u.sesi === 'selesai') {
+            aksi = `<span class="badge peserta"><i class="fas fa-check-circle"></i> Sudah Dikerjakan</span>`;
+          } else if (u.sesi === 'izin') {
+            aksi = `<button class="btn-sm btn-primary" onclick="mulaiUjian(${idx})"><i class="fas fa-play"></i> Kerjakan Ulang</button>
+                    <div style="font-size:11px; color:#047857; margin-top:3px;">Diizinkan admin</div>`;
           } else {
-            aksi = u.status === 'Aktif' 
-              ? `<button class="btn-sm btn-primary" onclick="mulaiUjian(${idx})"><i class="fas fa-play"></i> Kerjakan</button>`
-              : `<span style="color:var(--text-light); font-size:12px;">Ditutup</span>`;
+            aksi = `<button class="btn-sm btn-primary" onclick="mulaiUjian(${idx})"><i class="fas fa-play"></i> Kerjakan</button>`;
           }
-          let statusBadge = u.status === 'Aktif' 
+          let statusBadge = u.status === 'Aktif'
             ? `<span class="badge" style="background:#d1fae5; color:#10b981;">${u.status}</span>`
             : `<span class="badge" style="background:#fee2e2; color:#ef4444;">${u.status}</span>`;
 
@@ -1342,19 +1509,19 @@
             <td>${aksi}</td>
           </tr>`;
         });
-      }).getAllUjian();
+      }).getAllUjian(currentUser.email);
     }
 
     function populateDropdownBankSoal(selectedValue = "") {
       const selectBank = document.getElementById('add-uj-bank-soal');
       selectBank.innerHTML = '<option value="">-- Memuat daftar bank soal... --</option>';
-      google.script.run.withSuccessHandler((kategoriList) => {
+      google.script.run.withSuccessHandler((banks) => {
         selectBank.innerHTML = '<option value="">-- Pilih Bank Soal --</option>';
-        kategoriList.forEach(kat => {
-          let sel = (kat === selectedValue) ? 'selected' : '';
-          selectBank.innerHTML += `<option value="${escapeHtml(kat)}" ${sel}>${escapeHtml(kat)}</option>`;
+        banks.forEach(b => {
+          let sel = (b.nama === selectedValue) ? 'selected' : '';
+          selectBank.innerHTML += `<option value="${escapeHtml(b.nama)}" ${sel}>${escapeHtml(b.nama)} (KKM ${b.kkm})</option>`;
         });
-      }).getDaftarKategoriSoal();
+      }).getDaftarBankSoal();
     }
 
     function bukaModalTambahUjian() {
@@ -1429,20 +1596,36 @@
     }
 
     function lihatRekapNilai(namaUjian) {
+      rekapNamaUjian = namaUjian;
       document.getElementById('modal-rekap-nilai').style.display = 'flex';
       document.getElementById('judul-rekap-nilai').innerText = "Rekap Nilai: " + namaUjian;
+      document.getElementById('rekap-info').innerHTML = '';
       const tbody = document.getElementById('tabel-rekap-nilai');
       tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat rekapan nilai...</td></tr>';
 
-      google.script.run.withSuccessHandler((data) => {
-        dataRekapAktif = data || [];
+      google.script.run.withSuccessHandler((res) => {
+        rekapKkm = (res && res.kkm) ? Number(res.kkm) : 0;
+        dataRekapAktif = (res && res.data) ? res.data : [];
+        const sedang = (res && res.sedangMengerjakan) ? res.sedangMengerjakan : [];
+
+        let info = `<span class="badge kkm">KKM: ${rekapKkm > 0 ? rekapKkm : 'belum diatur'}</span>`;
+        if (sedang.length > 0) {
+          info += ` <span class="badge warning" style="margin-left:6px;"><i class="fas fa-user-clock"></i> Sedang mengerjakan: ${sedang.map(s => escapeHtml(s.nama)).join(', ')}</span>`;
+        }
+        document.getElementById('rekap-info').innerHTML = info;
+
         tbody.innerHTML = '';
         if (dataRekapAktif.length === 0) {
           tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-light);">Belum ada peserta yang mengerjakan ujian ini.</td></tr>';
           return;
         }
+
+        // hanya baris terakhir tiap peserta yang menampilkan tombol izin ulang
+        const barisTerakhir = {};
+        dataRekapAktif.forEach((d, i) => { barisTerakhir[(d.emailPeserta || '').toLowerCase()] = i; });
+
         dataRekapAktif.forEach((d, i) => {
-          let badgeTab = d.pindahTab > 0 
+          let badgeTab = d.pindahTab > 0
             ? `<span class="badge admin"><i class="fas fa-exclamation-triangle"></i> ${d.pindahTab}x</span>`
             : `<span class="badge peserta"><i class="fas fa-check"></i> Aman</span>`;
 
@@ -1455,16 +1638,30 @@
             kelulusanBadge = '<span class="badge admin"><i class="fas fa-times-circle"></i> Tidak Lulus</span>';
           }
 
+          let kkmBadge = '';
+          if (rekapKkm > 0) {
+            kkmBadge = Number(d.nilai) >= rekapKkm
+              ? ' <span class="badge peserta" style="font-size:10px;">&ge; KKM</span>'
+              : ' <span class="badge admin" style="font-size:10px;">&lt; KKM</span>';
+          }
+
           let sertifikatLink = (d.statusKelulusan === 'Lulus' && d.linkSertifikat)
             ? `<a href="${escapeHtml(d.linkSertifikat)}" target="_blank" class="btn-sm btn-lihat" title="Lihat Sertifikat"><i class="fas fa-file-alt"></i></a>`
             : '';
+
+          let tombolIzin = '';
+          if (barisTerakhir[(d.emailPeserta || '').toLowerCase()] === i) {
+            tombolIzin = d.izinAktif
+              ? `<div style="margin-top:4px;"><button class="btn-sm btn-delete" onclick="cabutIzinUlangPeserta(${i})"><i class="fas fa-ban"></i> Cabut Izin Ulang</button><div style="font-size:11px; color:#047857;">Izin ulang aktif</div></div>`
+              : `<div style="margin-top:4px;"><button class="btn-sm btn-rekap" onclick="beriIzinUlangPeserta(${i})"><i class="fas fa-redo"></i> Izinkan Ujian Ulang</button></div>`;
+          }
 
           tbody.innerHTML += `<tr>
             <td>${i + 1}</td>
             <td><b>${escapeHtml(d.namaPeserta)}</b><br><span style="font-size:11px; color:var(--text-light);">${escapeHtml(d.emailPeserta)}</span></td>
             <td>${d.benar} / ${d.totalSoal}</td>
             <td>
-              <div><span class="badge" style="background:#dbeafe; color:#1e40af; font-size:13px;">Total: ${d.nilai}</span></div>
+              <div><span class="badge" style="background:#dbeafe; color:#1e40af; font-size:13px;">Total: ${d.nilai}</span>${kkmBadge}</div>
               <div style="margin-top:4px; max-width:230px;">${dimHtml}</div>
             </td>
             <td>${badgeTab}</td>
@@ -1473,10 +1670,31 @@
             <td>
               ${sertifikatLink}
               <button class="btn-sm btn-sertifikat" onclick="bukaModalKelulusan(${i})"><i class="fas fa-award"></i> Kelulusan & Sertifikat</button>
+              ${tombolIzin}
             </td>
           </tr>`;
         });
       }).getRekapNilai(namaUjian);
+    }
+
+    function beriIzinUlangPeserta(i) {
+      const d = dataRekapAktif[i];
+      if (!d) return;
+      if (!confirm(`Izinkan ${d.namaPeserta} mengerjakan ujian "${d.namaUjian}" satu kali lagi?`)) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res.status === 'sukses') lihatRekapNilai(rekapNamaUjian);
+        else alert(res.pesan || 'Gagal memberi izin.');
+      }).berikanIzinUlang(currentUser.email, d.emailPeserta, d.namaPeserta, d.namaUjian);
+    }
+
+    function cabutIzinUlangPeserta(i) {
+      const d = dataRekapAktif[i];
+      if (!d) return;
+      if (!confirm(`Cabut izin ujian ulang untuk ${d.namaPeserta}?`)) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res.status === 'sukses') lihatRekapNilai(rekapNamaUjian);
+        else alert(res.pesan || 'Gagal mencabut izin.');
+      }).cabutIzinUlang(currentUser.email, d.emailPeserta, d.namaUjian);
     }
 
     function bukaModalKelulusan(idx) {
@@ -1492,6 +1710,15 @@
       document.getElementById('kel-info-peserta').innerText = `${d.namaPeserta} (${d.emailPeserta})`;
       document.getElementById('kel-info-nilai').innerText = d.nilai;
       document.getElementById('kel-info-dimensi').innerHTML = renderDimensiPills(d.nilaiDimensi);
+      const kkmEl = document.getElementById('kel-info-kkm');
+      if (rekapKkm > 0) {
+        const lolos = Number(d.nilai) >= rekapKkm;
+        kkmEl.innerHTML = `KKM: <b>${rekapKkm}</b> &mdash; ` + (lolos
+          ? '<span style="color:#047857; font-weight:700;">Nilai memenuhi KKM</span>'
+          : '<span style="color:#b91c1c; font-weight:700;">Nilai di bawah KKM</span>');
+      } else {
+        kkmEl.innerHTML = '';
+      }
 
       const statusVal = (d.statusKelulusan === 'Lulus' || d.statusKelulusan === 'Tidak Lulus') ? d.statusKelulusan : 'Menunggu';
       document.getElementById('kel-status').value = statusVal;
@@ -1600,37 +1827,30 @@
     function loadSoal() {
       const grid = document.getElementById('grid-kategori-soal');
       grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:30px;">Memuat bank soal...</div>';
-      google.script.run.withSuccessHandler((soal) => {
-        dataSoalList = soal;
+      google.script.run.withSuccessHandler((res) => {
+        dataBankList = (res && res.banks) ? res.banks : [];
+        dataSoalList = (res && res.soal) ? res.soal : [];
         perbaruiDatalistDimensi();
         renderKategoriSoal();
         if (kategoriSoalAktif) {
           bukaDetailKategoriSoal(kategoriSoalAktif);
         }
-      }).getAllSoal();
+      }).getDataBankSoal();
+    }
+
+    function soalMilikBank(nama) {
+      return dataSoalList.filter(s => (s.kategori || '').trim().toLowerCase() === (nama || '').trim().toLowerCase());
     }
 
     function perbaruiDatalistDimensi() {
       const datalist = document.getElementById('datalist-dimensi');
       if (!datalist) return;
-      const katInput = document.getElementById('add-so-kat') ? document.getElementById('add-so-kat').value.trim() : "";
       const dimensiSet = new Set();
-
-      // Prioritaskan dimensi yang berada di kategori yang sedang dipilih/diketik
-      dataSoalList.forEach(s => {
-        if (s.dimensi && s.dimensi !== "Umum") {
-          if (!katInput || s.kategori.toLowerCase() === katInput.toLowerCase()) {
-            dimensiSet.add(s.dimensi);
-          }
-        }
-      });
-      // Tambahkan juga dimensi lain dari seluruh bank soal sebagai referensi
-      dataSoalList.forEach(s => {
-        if (s.dimensi && s.dimensi !== "Umum") {
-          dimensiSet.add(s.dimensi);
-        }
-      });
-
+      if (kategoriSoalAktif) {
+        soalMilikBank(kategoriSoalAktif).forEach(s => {
+          if (s.dimensi && s.dimensi !== "Umum") dimensiSet.add(s.dimensi);
+        });
+      }
       datalist.innerHTML = '';
       dimensiSet.forEach(dim => {
         datalist.innerHTML += `<option value="${escapeHtml(dim)}">`;
@@ -1640,37 +1860,46 @@
     function renderKategoriSoal() {
       const grid = document.getElementById('grid-kategori-soal');
       grid.innerHTML = '';
-      if (dataSoalList.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:30px; color:var(--text-light);">Bank soal masih kosong.</div>';
+      if (dataBankList.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:30px; color:var(--text-light);">Belum ada bank soal. Klik "+ Tambah Bank Soal" untuk membuat.</div>';
         return;
       }
 
-      const grup = {};
-      dataSoalList.forEach(s => {
-        const kat = s.kategori || "Tanpa Kategori";
-        if (!grup[kat]) grup[kat] = { soal: [], dimensiSet: new Set() };
-        grup[kat].soal.push(s);
-        grup[kat].dimensiSet.add(s.dimensi || "Umum");
-      });
-
-      Object.keys(grup).forEach(kat => {
-        const jumlahSoal = grup[kat].soal.length;
-        const jumlahDimensi = grup[kat].dimensiSet.size;
+      dataBankList.forEach((b, idx) => {
+        const soal = soalMilikBank(b.nama);
+        const dimSet = new Set(soal.map(s => s.dimensi || 'Umum'));
         grid.innerHTML += `
-          <div class="card folder-card" onclick="bukaDetailKategoriSoal('${kat.replace(/'/g, "\\'")}')">
+          <div class="card folder-card" onclick="bukaDetailBankIdx(${idx})">
             <i class="fas fa-layer-group folder-icon" style="color: var(--navy);"></i>
-            <h3 style="color: var(--navy); font-size: 16px; font-weight: bold;">${escapeHtml(kat)}</h3>
-            <p style="font-size: 13px; color: var(--text-light); margin-top: 6px;">${jumlahDimensi} Dimensi &bull; ${jumlahSoal} Pertanyaan</p>
+            <h3 style="color: var(--navy); font-size: 16px; font-weight: bold;">${escapeHtml(b.nama)}</h3>
+            <p style="font-size: 13px; color: var(--text-light); margin-top: 6px;">${dimSet.size} Dimensi &bull; ${soal.length} Pertanyaan</p>
+            <p style="margin-top:8px;"><span class="badge kkm">KKM: ${b.kkm}</span></p>
+            <div style="margin-top:10px;">
+              <button class="btn-sm btn-edit" onclick="event.stopPropagation(); bukaModalBank(${idx})">Edit</button>
+              <button class="btn-sm btn-delete" onclick="event.stopPropagation(); prosesHapusBank(${idx})">Hapus</button>
+            </div>
           </div>
         `;
       });
     }
 
+    function bukaDetailBankIdx(idx) {
+      const b = dataBankList[idx];
+      if (b) bukaDetailKategoriSoal(b.nama);
+    }
+
     function bukaDetailKategoriSoal(kategori) {
-      kategoriSoalAktif = kategori;
+      const bank = dataBankList.find(b => b.nama.trim().toLowerCase() === (kategori || '').trim().toLowerCase());
+      if (!bank) {
+        kembaliKeKategoriSoal();
+        return;
+      }
+      kategoriSoalAktif = bank.nama;
+      perbaruiDatalistDimensi();
       document.getElementById('container-kategori-soal').style.display = 'none';
       document.getElementById('container-detail-soal').style.display = 'block';
-      document.getElementById('judul-kategori-soal-aktif').innerText = kategori;
+      document.getElementById('judul-kategori-soal-aktif').innerText = bank.nama;
+      document.getElementById('info-kkm-bank-aktif').innerText = 'KKM: ' + bank.kkm;
 
       const tbody = document.getElementById('tabel-soal');
       const ringkasanEl = document.getElementById('ringkasan-dimensi-kategori');
@@ -1678,10 +1907,11 @@
 
       const filtered = dataSoalList
         .map((s, originalIdx) => ({ ...s, originalIdx }))
-        .filter(s => (s.kategori || "Tanpa Kategori") === kategori);
+        .filter(s => (s.kategori || '').trim().toLowerCase() === bank.nama.trim().toLowerCase());
 
       if (filtered.length === 0) {
-        kembaliKeKategoriSoal();
+        ringkasanEl.style.display = 'none';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-light); padding:30px;">Bank soal ini belum berisi soal. Klik "+ Tambah Soal" untuk mengisi dimensi, bobot, pertanyaan, pilihan jawaban, dan kunci.</td></tr>';
         return;
       }
 
@@ -1695,14 +1925,14 @@
       });
 
       ringkasanEl.style.display = 'flex';
-      ringkasanEl.innerHTML = `<div style="width:100%; font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase;"><i class="fas fa-sitemap"></i> Daftar Dimensi / Indikator pada Kategori Ini:</div>` +
-        Object.keys(rekapDim).map(dim => 
-          `<span class="badge dimensi">${escapeHtml(dim)} (${rekapDim[dim].jumlah} soal, bobot ${rekapDim[dim].bobot})</span>`
+      ringkasanEl.innerHTML = `<div style="width:100%; font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase;"><i class="fas fa-sitemap"></i> Daftar Dimensi / Indikator pada Bank Soal Ini:</div>` +
+        Object.keys(rekapDim).map(dim =>
+          `<span class="badge dimensi">${escapeHtml(dim)} (${rekapDim[dim].jumlah} soal, bobot ${Math.round(rekapDim[dim].bobot * 100) / 100})</span>`
         ).join("");
 
       filtered.forEach((s, i) => {
-        let imgTag = s.gambar 
-          ? `<div style="margin-top:6px;"><img src="${escapeHtml(s.gambar)}" style="max-height:70px; border-radius:6px; border:1px solid #cbd5e1;"></div>` 
+        let imgTag = s.gambar
+          ? `<div style="margin-top:6px;"><img src="${escapeHtml(s.gambar)}" style="max-height:70px; border-radius:6px; border:1px solid #cbd5e1;"></div>`
           : '';
         tbody.innerHTML += `<tr>
           <td><b>${i + 1}</b></td>
@@ -1722,12 +1952,71 @@
       kategoriSoalAktif = "";
       document.getElementById('container-detail-soal').style.display = 'none';
       document.getElementById('container-kategori-soal').style.display = 'block';
+      perbaruiDatalistDimensi();
       renderKategoriSoal();
     }
 
-    function bukaModalTambahSoal(prefillKategori = "") {
+    // ----- Tambah / Edit / Hapus BANK SOAL (hanya nama + KKM) -----
+    function bukaModalBank(idx = -1) {
+      document.getElementById('modal-bank-soal').style.display = 'flex';
+      document.getElementById('bank-error').style.display = 'none';
+      const b = (idx >= 0) ? dataBankList[idx] : null;
+      document.getElementById('judul-modal-bank').innerText = b ? 'Edit Bank Soal' : 'Tambah Bank Soal';
+      document.getElementById('bank-nama-lama').value = b ? b.nama : '';
+      document.getElementById('bank-nama').value = b ? b.nama : '';
+      document.getElementById('bank-kkm').value = b ? b.kkm : '';
+    }
+
+    function bukaModalBankAktif() {
+      const idx = dataBankList.findIndex(b => b.nama === kategoriSoalAktif);
+      if (idx >= 0) bukaModalBank(idx);
+    }
+
+    function simpanBank() {
+      const lama = document.getElementById('bank-nama-lama').value;
+      const nama = document.getElementById('bank-nama').value.trim();
+      const kkmStr = document.getElementById('bank-kkm').value;
+      const kkm = parseFloat(kkmStr);
+      const err = document.getElementById('bank-error');
+      if (!nama) { err.innerText = "Nama bank soal wajib diisi!"; err.style.display = "block"; return; }
+      if (kkmStr === '' || isNaN(kkm) || kkm < 0 || kkm > 100) { err.innerText = "KKM wajib diisi dengan angka 0 - 100!"; err.style.display = "block"; return; }
+
+      const btn = document.getElementById('btn-simpan-bank');
+      btn.innerText = "Menyimpan..."; btn.disabled = true; err.style.display = "none";
+      const selesai = (res) => {
+        btn.innerText = "Simpan Bank Soal"; btn.disabled = false;
+        if (res.status === 'sukses') {
+          document.getElementById('modal-bank-soal').style.display = 'none';
+          if (lama && kategoriSoalAktif === lama) kategoriSoalAktif = nama;
+          loadSoal();
+        } else {
+          err.innerText = res.pesan || "Gagal menyimpan bank soal."; err.style.display = "block";
+        }
+      };
+      const gagal = (e) => {
+        btn.innerText = "Simpan Bank Soal"; btn.disabled = false;
+        err.innerText = "Gagal terhubung ke server: " + e.message; err.style.display = "block";
+      };
+      if (lama) google.script.run.withSuccessHandler(selesai).withFailureHandler(gagal).updateBankSoal(lama, nama, kkm);
+      else google.script.run.withSuccessHandler(selesai).withFailureHandler(gagal).tambahBankSoal(nama, kkm);
+    }
+
+    function prosesHapusBank(idx) {
+      const b = dataBankList[idx];
+      if (!b) return;
+      const jml = soalMilikBank(b.nama).length;
+      if (!confirm(`Hapus bank soal "${b.nama}" beserta ${jml} soal di dalamnya? Tindakan ini tidak bisa dibatalkan.`)) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res.status === 'sukses') loadSoal();
+        else alert(res.pesan || 'Gagal menghapus bank soal.');
+      }).hapusBankSoal(b.nama);
+    }
+
+    // ----- Tambah SOAL di dalam bank yang dibuka -----
+    function bukaModalTambahSoal(kategori = "") {
+      if (!kategori) { alert("Buka salah satu bank soal terlebih dahulu."); return; }
       document.getElementById('modal-tambah-soal').style.display = 'flex';
-      document.getElementById('add-so-kat').value = prefillKategori || '';
+      document.getElementById('add-so-kat').value = kategori;
       document.getElementById('add-so-error').style.display = 'none';
       document.getElementById('wadah-daftar-soal-baru').innerHTML = '';
       activeUploads = 0;
@@ -2009,44 +2298,187 @@
     }
 
     // ================= LOGIKA UJIAN CBT (PESERTA) =================
-    let cbtTiket = "";
-    let cbtSedangMemuat = false;
-
-    function mulaiUjian(idx) {
-      if (cbtSedangMemuat) return;
-      const u = dataUjianList[idx];
-      const inputToken = prompt("Masukkan Token Ujian untuk memulai \"" + u.nama + "\":");
-      if (inputToken === null) return;
-
-      cbtSedangMemuat = true;
-      google.script.run.withSuccessHandler((res) => {
-        cbtSedangMemuat = false;
-        if (res.status !== "sukses") { alert(res.pesan); return; }
-        cbtUjianAktif = u;
-        cbtTiket = res.tiket;
-        cbtIndexAktif = 0;
-        cbtJawaban = {};
-        cbtRagu = {};
-        cbtPindahTabCount = 0;
-        document.getElementById('cbt-tab-warning-count').innerText = "Pindah Tab: 0x";
-        cbtSoalList = res.soal;
-        cbtSisaDetik = (parseInt(res.durasi) || 60) * 60;
-        cbtSedangBerlangsung = true;
-
-        document.getElementById('app-container').style.display = 'none';
-        document.getElementById('cbt-exam-page').style.display = 'flex';
-        document.getElementById('cbt-judul-ujian').innerText = u.nama;
-        document.getElementById('cbt-nama-peserta').innerText = currentUser.nama;
-
-        renderSoalCBT();
-        renderDaftarNomorCBT();
-        mulaiTimerCBT();
-      }).withFailureHandler((e) => {
-        cbtSedangMemuat = false;
-        alert("Gagal memulai ujian: " + e.message);
-      }).mulaiUjian(u.nama, inputToken);
+    function tawarkanLanjutUjian() {
+      if (!currentUser || currentUser.role === 'admin') return;
+      google.script.run.withSuccessHandler(list => {
+        if (list && list.length > 0) {
+          if (confirm('Anda masih memiliki ujian yang belum dikumpulkan: "' + list[0] + '".\n\nLanjutkan ujian sekarang? (Jawaban terakhir Anda sudah tersimpan)')) {
+            bukaUjianDariServer(list[0], "");
+          } else {
+            switchPage('ujian');
+          }
+        }
+      }).getSesiBerjalan(currentUser.email);
     }
 
+    function mulaiUjian(idx) {
+      const u = dataUjianList[idx];
+      let token = "";
+      if (u.sesi !== 'berjalan') {
+        const input = prompt("Masukkan Token Ujian untuk memulai \"" + u.nama + "\":");
+        if (input === null) return;
+        token = input;
+      }
+      bukaUjianDariServer(u.nama, token);
+    }
+
+    function bukaUjianDariServer(namaUjian, token) {
+      document.body.style.cursor = 'wait';
+      google.script.run.withSuccessHandler((res) => {
+        document.body.style.cursor = '';
+        if (!res || res.status === 'gagal') {
+          alert((res && res.pesan) ? res.pesan : "Gagal memulai ujian.");
+          loadUjian();
+          return;
+        }
+        if (res.status === 'otomatis_selesai') {
+          alert("Waktu ujian Anda sebelumnya sudah habis. Jawaban terakhir yang tersimpan telah dikumpulkan otomatis.");
+          tampilkanHasil(res.hasil);
+          return;
+        }
+        inisialisasiUjian(res);
+      }).withFailureHandler((e) => {
+        document.body.style.cursor = '';
+        alert("Gagal terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.\n(" + e.message + ")");
+      }).mulaiAtauLanjutUjian(currentUser.email, namaUjian, token);
+    }
+
+    function kunciBackupLokal(nama) { return 'cbt_' + (currentUser.email || '').toLowerCase() + '|' + nama; }
+    function simpanBackupLokal() {
+      try {
+        localStorage.setItem(kunciBackupLokal(cbtUjianAktif.nama), JSON.stringify({ j: cbtJawaban, r: cbtRagu, i: cbtIndexAktif, p: cbtPindahTabCount, d: cbtDirty }));
+      } catch (e) {}
+    }
+    function bacaBackupLokal(nama) {
+      try {
+        const v = localStorage.getItem(kunciBackupLokal(nama));
+        return v ? JSON.parse(v) : null;
+      } catch (e) { return null; }
+    }
+    function hapusBackupLokal() {
+      try { if (cbtUjianAktif) localStorage.removeItem(kunciBackupLokal(cbtUjianAktif.nama)); } catch (e) {}
+    }
+
+    function inisialisasiUjian(res) {
+      cbtUjianAktif = { nama: res.ujian.nama };
+      cbtSoalList = res.soal;
+      cbtJawaban = {};
+      cbtRagu = {};
+      Object.keys(res.jawaban || {}).forEach(k => { cbtJawaban[k] = res.jawaban[k]; });
+      Object.keys(res.ragu || {}).forEach(k => { if (res.ragu[k]) cbtRagu[k] = true; });
+      cbtIndexAktif = Math.min(Math.max(parseInt(res.index) || 0, 0), cbtSoalList.length - 1);
+      cbtPindahTabCount = parseInt(res.pindahTab) || 0;
+      cbtDirty = false; cbtSaving = false; cbtSubmitting = false; cbtTerkunci = false; cbtVersion = 0;
+
+      // Jika ada perubahan di perangkat ini yang belum sempat terkirim (mis. koneksi putus), pakai itu
+      const bk = bacaBackupLokal(cbtUjianAktif.nama);
+      if (bk && bk.d) {
+        cbtJawaban = bk.j || {};
+        cbtRagu = bk.r || {};
+        cbtIndexAktif = Math.min(Math.max(parseInt(bk.i) || 0, 0), cbtSoalList.length - 1);
+        cbtPindahTabCount = Math.max(cbtPindahTabCount, parseInt(bk.p) || 0);
+        cbtDirty = true;
+      }
+
+      document.getElementById('cbt-tab-warning-count').innerText = "Pindah Tab: " + cbtPindahTabCount + "x";
+      cbtSisaDetik = res.sisaDetik;
+      cbtSedangBerlangsung = true;
+
+      document.getElementById('app-container').style.display = 'none';
+      document.getElementById('cbt-exam-page').style.display = 'flex';
+      document.getElementById('cbt-judul-ujian').innerText = cbtUjianAktif.nama;
+      document.getElementById('cbt-nama-peserta').innerText = currentUser.nama;
+
+      const btnFinish = document.querySelector('.btn-cbt-finish');
+      if (btnFinish) btnFinish.disabled = false;
+
+      renderSoalCBT();
+      mulaiTimerCBT();
+      mulaiHeartbeatSimpan();
+      setSync(cbtDirty ? 'pending' : 'ok');
+      if (cbtDirty) simpanProgresKeServer();
+
+      if (res.resume) {
+        alert("Ujian dilanjutkan dari jawaban terakhir Anda yang tersimpan.\nCatatan: waktu ujian tetap berjalan selama Anda terputus.");
+      }
+    }
+
+    // ----- Status sinkron -----
+    function setSync(mode, teks) {
+      const el = document.getElementById('cbt-sync-status');
+      const tx = document.getElementById('cbt-sync-text');
+      if (!el) return;
+      el.className = 'cbt-sync';
+      if (mode === 'ok') { tx.innerText = teks || 'Tersimpan'; }
+      else if (mode === 'pending') { el.classList.add('pending'); tx.innerText = teks || 'Menyimpan...'; }
+      else { el.classList.add('err'); tx.innerText = teks || 'Offline - jawaban tersimpan di perangkat'; }
+    }
+
+    function tandaiKotor() {
+      if (!cbtSedangBerlangsung || !cbtUjianAktif) return;
+      cbtDirty = true;
+      cbtVersion++;
+      simpanBackupLokal();
+      setSync('pending');
+      clearTimeout(cbtSaveTimer);
+      cbtSaveTimer = setTimeout(simpanProgresKeServer, 1200);
+    }
+
+    function simpanProgresKeServer() {
+      if (!cbtSedangBerlangsung || cbtSaving || !cbtDirty || cbtSubmitting) return;
+      cbtSaving = true;
+      const versiSaatKirim = cbtVersion;
+      google.script.run.withSuccessHandler(res => {
+        cbtSaving = false;
+        if (res && res.status === 'sukses') {
+          if (versiSaatKirim === cbtVersion) {
+            cbtDirty = false;
+            simpanBackupLokal();
+            setSync('ok');
+          } else {
+            setTimeout(simpanProgresKeServer, 300);
+          }
+        } else if (res && res.status === 'selesai') {
+          sesiSudahBerakhirDiServer();
+        } else {
+          setSync('err');
+        }
+      }).withFailureHandler(() => {
+        cbtSaving = false;
+        setSync('err');
+      }).simpanProgresUjian(
+        currentUser.email, cbtUjianAktif.nama,
+        JSON.stringify(cbtJawaban), JSON.stringify(cbtRagu),
+        cbtIndexAktif, cbtPindahTabCount
+      );
+    }
+
+    function mulaiHeartbeatSimpan() {
+      clearInterval(cbtHeartbeat);
+      cbtHeartbeat = setInterval(() => { if (cbtDirty) simpanProgresKeServer(); }, 8000);
+    }
+
+    window.addEventListener('online', () => { if (cbtSedangBerlangsung && cbtDirty) simpanProgresKeServer(); });
+    window.addEventListener('offline', () => { if (cbtSedangBerlangsung) setSync('err'); });
+
+    function sesiSudahBerakhirDiServer() {
+      alert("Sesi ujian ini sudah berakhir / dikumpulkan di server.");
+      keluarDariUjian();
+      switchPage('riwayat');
+    }
+
+    function keluarDariUjian() {
+      cbtSedangBerlangsung = false;
+      cbtSubmitting = false;
+      clearInterval(cbtTimerInterval);
+      clearInterval(cbtHeartbeat);
+      clearTimeout(cbtSaveTimer);
+      hapusBackupLokal();
+      document.getElementById('cbt-exam-page').style.display = 'none';
+      document.getElementById('app-container').style.display = 'flex';
+    }
+
+    // ----- Tampilan soal -----
     function renderSoalCBT() {
       const s = cbtSoalList[cbtIndexAktif];
       document.getElementById('cbt-nomor-aktif').innerText = `Soal No. ${cbtIndexAktif + 1} dari ${cbtSoalList.length}`;
@@ -2082,7 +2514,7 @@
 
       document.getElementById('btn-cbt-prev').disabled = (cbtIndexAktif === 0);
       document.getElementById('btn-cbt-next').style.display = (cbtIndexAktif === cbtSoalList.length - 1) ? 'none' : 'flex';
-      
+
       const btnRagu = document.getElementById('btn-cbt-ragu');
       if (cbtRagu[cbtIndexAktif]) btnRagu.classList.add('active');
       else btnRagu.classList.remove('active');
@@ -2091,26 +2523,34 @@
     }
 
     function pilihOpsiCBT(huruf) {
+      if (cbtTerkunci) return;
       cbtJawaban[cbtIndexAktif] = huruf;
       renderSoalCBT();
+      tandaiKotor();
     }
 
     function pindahSoal(arah) {
+      if (cbtTerkunci) return;
       const target = cbtIndexAktif + arah;
       if (target >= 0 && target < cbtSoalList.length) {
         cbtIndexAktif = target;
         renderSoalCBT();
+        tandaiKotor();
       }
     }
 
     function lompatKeSoal(idx) {
+      if (cbtTerkunci) return;
       cbtIndexAktif = idx;
       renderSoalCBT();
+      tandaiKotor();
     }
 
     function toggleRaguRagu() {
+      if (cbtTerkunci) return;
       cbtRagu[cbtIndexAktif] = !cbtRagu[cbtIndexAktif];
       renderSoalCBT();
+      tandaiKotor();
     }
 
     function renderDaftarNomorCBT() {
@@ -2126,9 +2566,10 @@
     }
 
     function updateTampilanTimer() {
-      let jam = Math.floor(cbtSisaDetik / 3600);
-      let menit = Math.floor((cbtSisaDetik % 3600) / 60);
-      let detik = cbtSisaDetik % 60;
+      const sisa = Math.max(0, cbtSisaDetik);
+      let jam = Math.floor(sisa / 3600);
+      let menit = Math.floor((sisa % 3600) / 60);
+      let detik = sisa % 60;
       document.getElementById('cbt-timer-display').innerText =
         String(jam).padStart(2, '0') + ':' + String(menit).padStart(2, '0') + ':' + String(detik).padStart(2, '0');
     }
@@ -2142,70 +2583,89 @@
         if (cbtSisaDetik <= 0) {
           clearInterval(cbtTimerInterval);
           alert("Waktu ujian telah habis! Jawaban Anda akan dikumpulkan otomatis.");
-          selesaiUjian();
+          kumpulkanKeServer();
         }
       }, 1000);
     }
 
     function konfirmasiSelesaiUjian() {
+      if (cbtSubmitting) return;
       const terjawab = Object.keys(cbtJawaban).length;
       if (confirm(`Anda telah menjawab ${terjawab} dari ${cbtSoalList.length} soal. Yakin ingin menyelesaikan dan mengumpulkan ujian?`)) {
-        selesaiUjian();
+        kumpulkanKeServer();
       }
     }
 
-    function selesaiUjian() {
+    // ----- Pengumpulan (ulang otomatis bila koneksi bermasalah) -----
+    function kumpulkanKeServer() {
+      if (cbtSubmitting) return;
+      cbtSubmitting = true;
+      cbtTerkunci = true;
       clearInterval(cbtTimerInterval);
-      cbtSedangBerlangsung = false;
+      clearInterval(cbtHeartbeat);
+      clearTimeout(cbtSaveTimer);
+      const btnFinish = document.querySelector('.btn-cbt-finish');
+      if (btnFinish) btnFinish.disabled = true;
+      setSync('pending', 'Mengumpulkan jawaban...');
 
-      const jawaban = {};
-      cbtSoalList.forEach((s, i) => { if (cbtJawaban[i]) jawaban[s.id] = cbtJawaban[i]; });
-
-      ['hasil-nilai-akhir', 'hasil-benar', 'hasil-salah', 'hasil-total', 'hasil-skor-bobot', 'hasil-total-bobot']
-        .forEach(id => document.getElementById(id).innerText = '...');
-      document.getElementById('hasil-rincian-dimensi').innerHTML = '';
-      document.getElementById('modal-hasil-cbt').style.display = 'flex';
-      kirimJawaban(jawaban);
+      const kirim = () => {
+        google.script.run.withSuccessHandler(res => {
+          if (res && res.status === 'sukses') {
+            cbtSedangBerlangsung = false;
+            cbtSubmitting = false;
+            cbtTerkunci = false;
+            hapusBackupLokal();
+            tampilkanHasil(res.hasil);
+          } else if (res && res.fatal) {
+            alert(res.pesan || "Sesi ujian tidak ditemukan.");
+            keluarDariUjian();
+            switchPage('riwayat');
+          } else {
+            setSync('err', 'Menunggu koneksi untuk mengumpulkan...');
+            setTimeout(kirim, 5000);
+          }
+        }).withFailureHandler(() => {
+          setSync('err', 'Menunggu koneksi untuk mengumpulkan...');
+          setTimeout(kirim, 5000);
+        }).kumpulkanUjian(currentUser.email, cbtUjianAktif.nama, JSON.stringify(cbtJawaban), cbtPindahTabCount);
+      };
+      kirim();
     }
 
-    function kirimJawaban(jawaban) {
-      const status = document.getElementById('hasil-status-kirim');
-      const btnKembali = document.getElementById('btn-hasil-kembali');
-      const btnUlang = document.getElementById('btn-hasil-ulang');
-      status.innerText = "Mengirim jawaban... jangan tutup halaman ini.";
-      btnKembali.style.display = 'none';
-      btnUlang.style.display = 'none';
-
-      google.script.run.withSuccessHandler((res) => {
-        btnKembali.style.display = '';
-        if (res.status !== "sukses") { status.innerText = res.pesan; return; }
-        status.innerText = "Jawaban Anda telah berhasil disimpan ke sistem.";
-        tampilkanHasil(res);
-      }).withFailureHandler((e) => {
-        status.innerText = "Jawaban BELUM terkirim: " + e.message;
-        btnUlang.style.display = '';
-        btnUlang.onclick = () => kirimJawaban(jawaban);
-      }).kumpulkanUjian(cbtTiket, jawaban, cbtPindahTabCount);
-    }
-
-    function tampilkanHasil(res) {
-      document.getElementById('hasil-nilai-akhir').innerText = res.nilai;
-      document.getElementById('hasil-benar').innerText = res.benar;
-      document.getElementById('hasil-salah').innerText = res.salah;
-      document.getElementById('hasil-total').innerText = res.total;
-      document.getElementById('hasil-skor-bobot').innerText = res.bobotBenar;
-      document.getElementById('hasil-total-bobot').innerText = res.totalBobot;
-      document.getElementById('hasil-rincian-dimensi').innerHTML = Object.keys(res.dimensi).map(dim => {
-        const st = res.dimensi[dim];
-        return `
+    function tampilkanHasil(h) {
+      const wadahDimensi = document.getElementById('hasil-rincian-dimensi');
+      wadahDimensi.innerHTML = '';
+      (h.dimensi || []).forEach(d => {
+        wadahDimensi.innerHTML += `
           <div class="dimensi-result-item">
             <div>
-              <b style="color:var(--navy);">${escapeHtml(dim)}</b>
-              <span style="font-size:11px; color:var(--text-light); margin-left:6px;">(${st.benar}/${st.total} soal &bull; bobot ${st.bobotBenar}/${st.totalBobot})</span>
+              <b style="color:var(--navy);">${escapeHtml(d.nama)}</b>
+              <span style="font-size:11px; color:var(--text-light); margin-left:6px;">(${d.benar}/${d.total} soal &bull; bobot ${d.bobotBenar}/${d.totalBobot})</span>
             </div>
-            <span class="badge" style="background:#dbeafe; color:#1e40af; font-size:13px;">${res.nilaiDimensi[dim]}</span>
-          </div>`;
-      }).join('');
+            <span class="badge" style="background:#dbeafe; color:#1e40af; font-size:13px;">${d.skor}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('hasil-nilai-akhir').innerText = h.nilai;
+      document.getElementById('hasil-benar').innerText = h.benar;
+      document.getElementById('hasil-salah').innerText = h.salah;
+      document.getElementById('hasil-total').innerText = h.total;
+      document.getElementById('hasil-skor-bobot').innerText = h.bobotBenar;
+      document.getElementById('hasil-total-bobot').innerText = h.totalBobot;
+
+      const kkmEl = document.getElementById('hasil-kkm-info');
+      if (h.kkm && h.kkm > 0) {
+        const lolos = h.nilai >= h.kkm;
+        kkmEl.style.display = 'block';
+        kkmEl.innerHTML = `KKM: <b>${h.kkm}</b> &mdash; ` + (lolos
+          ? '<span style="color:#047857; font-weight:700;">Nilai Anda memenuhi KKM</span>'
+          : '<span style="color:#b91c1c; font-weight:700;">Nilai Anda belum memenuhi KKM</span>') +
+          '<div style="color:var(--text-light); margin-top:2px;">Status kelulusan akhir ditentukan oleh admin.</div>';
+      } else {
+        kkmEl.style.display = 'none';
+      }
+      document.getElementById('modal-hasil-cbt').style.display = 'flex';
     }
 
     function tutupHasilUjian() {

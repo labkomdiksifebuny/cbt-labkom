@@ -3,11 +3,16 @@
   async function panggil(fn, args) {
     if (!/^https:\/\//.test(window.API_URL || "")) throw new Error("URL API belum diisi di config.js");
     // text/plain agar tidak memicu preflight CORS (tidak didukung Apps Script).
-    const res = await fetch(window.API_URL, {
+    let res;
+    try {
+    res = await fetch(window.API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ fn: fn, args: args, token: window.sesiToken || "" })
     });
+    } catch (e) {
+      throw new Error("Tidak bisa menghubungi Apps Script. Cek deployment (Who has access: Anyone, versi terbaru) dan URL di config.js.");
+    }
     let json;
     try { json = await res.json(); }
     catch (e) { throw new Error("Server tidak merespons dengan benar. Periksa deployment Apps Script."); }
