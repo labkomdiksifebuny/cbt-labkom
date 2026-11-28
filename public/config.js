@@ -1,2 +1,2 @@
 // Tempel URL Web App Apps Script Anda (berakhiran /exec) di antara tanda kutip.
-window.API_URL = "https://script.google.com/macros/s/AKfycbx5MBM3_2JihdVVl6IiYDI9vs1pgKu0n0Vm6DhoajUsT9IdD5bdsdqWNfRDHquwoaXmBQ/exec";
+window.API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnSs-geWMuG1ouCzYXrDBQFNfptkCY0MenyRRxnVS3Ly5x6fxoOC9_EDfBRffc9oe1OR4vQU---iQc9bpYTNnhR0qObHbRrq0_PmuQn9Y_LvO2giUGqwhm57snX1zxl5j7mV0jvgV9W517rAT2-dsxFW1kCB0AL5sC_6WyoqPAOHhB30Qlm5jm-bnNITBOaJjTsQECMMkcbozbHX9dE8sIy4gT7V7F8YCZl8s3QWNrVYK1gtp4fksXw7P-Xtg8SCpA7Th8hySChdKzmwTVpWnMTVToJc-g&lib=MBRQkBY3gAHWUVWe5ZyR9NeL9HfXBuXA5/exec";
